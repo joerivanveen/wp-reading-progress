@@ -35,8 +35,6 @@ function ruigehond006_run() {
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'ruigehond006_settingslink' ); // settings link on plugins page
 		add_action( 'add_meta_boxes', 'ruigehond006_meta_box_add' ); // in the box the user can activate the bar for a single post
 		add_action( 'save_post', 'ruigehond006_meta_box_save' );
-	} else {
-		wp_enqueue_script( 'ruigehond006_javascript', plugin_dir_url( __FILE__ ) . 'wp-reading-progress.min.js', false, RUIGEHOND006_VERSION, true );
 	}
 }
 
@@ -62,15 +60,16 @@ function ruigehond006_start() {
 		$post_identifier = 'body';
 	}
 	if ( null !== $post_identifier ) {
+		wp_enqueue_script( 'ruigehond006_javascript', plugin_dir_url( __FILE__ ) . 'wp-reading-progress.min.js', false, RUIGEHOND006_VERSION, true );
 		wp_localize_script( 'ruigehond006_javascript', 'ruigehond006_c', array_merge(
 			$options, array(
 				'post_identifier' => $post_identifier,
 				'post_id'         => $post_id,
 			)
 		) );
-	}
-	if ( ! isset( $options['no_css'] ) ) {
-		add_action( 'wp_head', 'ruigehond006_stylesheet' );
+		if ( ! isset( $options['no_css'] ) ) {
+			add_action( 'wp_head', 'ruigehond006_stylesheet' );
+		}
 	}
 	/**
 	 * separate ert section...
