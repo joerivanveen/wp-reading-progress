@@ -124,6 +124,15 @@ function ruigehond006() {
                     }
                 }
             }
+            // catch attachers that move out of (or into) view without scrolling, e.g. a menu hiding with a transition
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function () {
+                    requestProgress();
+                }, {threshold: 0});
+                for (i = 0, len = a_candidates.length; i < len; ++i) {
+                    if (a_candidates[i]) observer.observe(a_candidates[i]);
+                }
+            }
         }
         for (i = 0, len = a_candidates.length; i < len; ++i) {
             if (!(element = a_candidates[i])) continue;
