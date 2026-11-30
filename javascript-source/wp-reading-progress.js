@@ -1,6 +1,5 @@
 function ruigehond006() {
     let windowHeight = 0, /* this caches the window height */
-        heightCorrection = 0, /* the correction of height when mark_it_zero (or 0 otherwise) */
         ruigehond006_a = null, /* the element the reading bar is positioned under (with fallback to top) */
         fromTop = 0, /* the top value (set to below the admin bar when necessary) */
         ticking = false, /* true when a progress update is already requested for the next frame */
@@ -39,9 +38,6 @@ function ruigehond006() {
 
     function initialize(p) {
         windowHeight = window.innerHeight;
-        if (typeof ruigehond006_c.mark_it_zero !== 'undefined') {
-            heightCorrection = Math.max(windowHeight - (boundingClientTop(p) + window.scrollY), 0); // math.max for when article is off-screen
-        }
         fromTop = (adminbar) ? adminbar.offsetHeight : 0;
         if (!document.getElementById('ruigehond006_bar')) {
             document.body.insertAdjacentHTML('beforeend',
