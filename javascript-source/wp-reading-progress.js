@@ -32,11 +32,11 @@ function ruigehond006() {
     window.addEventListener('resize', function () {
         clearTimeout(tt);
         tt = setTimeout(function () {
-            initialize(p);
+            initialize();
         }, 372); // debounce / throttle resize event
     });
 
-    function initialize(p) {
+    function initialize() {
         windowHeight = window.innerHeight;
         fromTop = (adminbar) ? adminbar.offsetHeight : 0;
         if (!document.getElementById('ruigehond006_bar')) {
@@ -71,8 +71,13 @@ function ruigehond006() {
     }
 
     function progress(p) {
-        const loc_height = p.scrollHeight - heightCorrection, // height in pixels = total amount that can be read
-            reading_done = Math.max(Math.min(100 * (windowHeight - boundingClientTop(p) - heightCorrection) / loc_height, 100), 0),
+        const p_top = p.getBoundingClientRect().top,
+            // when mark_it_zero, correct for the part of the article that is visible when scrolled to the top (0 otherwise)
+            heightCorrection = (typeof ruigehond006_c.mark_it_zero !== 'undefined')
+                ? Math.max(windowHeight - (p_top + window.scrollY), 0) // math.max for when article is off-screen
+                : 0,
+            loc_height = p.scrollHeight - heightCorrection, // height in pixels = total amount that can be read
+            reading_done = Math.max(Math.min(100 * (windowHeight - p_top - heightCorrection) / loc_height, 100), 0),
             el = document.getElementById('ruigehond006_bar');
         // position the bar first, it reads from the layout, then write the width
         if (ruigehond006_c.bar_attach !== 'bottom') barInDom();
@@ -136,30 +141,12 @@ function ruigehond006() {
             // return this element if it is visible and the bottom of it is still in the viewport
             if (
                 !!(h || element.offsetWidth || element.getClientRects().length)
-                && (h = h + boundingClientTop(element)) > 0 && h < windowHeight
+                && (h = element.getBoundingClientRect().bottom) > 0 && h < windowHeight
             ) {
                 return element;
             }
         }
         return null;
-    }
-
-    /**
-     *  On older iPads (at least iOS 8 + 9) the getBoundingClientRect() gets migrated all the way outside the
-     *  viewport inconsistently while scrolling with touch, so we roll our own function
-     */
-    function boundingClientTop(el) {
-        const scrollTop = window.scrollY;
-        let elementTop = 0;
-        while (el) {
-            elementTop += el.offsetTop;
-            if (scrollTop > 0 && ('fixed' === (el.style.position
-                || window.getComputedStyle(el).position).toLowerCase())) {
-                return elementTop;
-            }
-            el = el.offsetParent; // this is either null for body, or maybe a fixed element, but we returned early then
-        }
-        return elementTop - scrollTop;
     }
 
     function barToTop(wrap, inner) {
