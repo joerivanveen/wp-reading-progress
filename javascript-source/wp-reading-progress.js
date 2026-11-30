@@ -3,6 +3,7 @@ function ruigehond006() {
         heightCorrection = 0, /* the correction of height when mark_it_zero (or 0 otherwise) */
         ruigehond006_a = null, /* the element the reading bar is positioned under (with fallback to top) */
         fromTop = 0, /* the top value (set to below the admin bar when necessary) */
+        ticking = false, /* true when a progress update is already requested for the next frame */
         p_candidates, p, tt, y_correction = 0,
         a_candidates = [];
     const adminbar = document.getElementById('wpadminbar');
@@ -24,10 +25,10 @@ function ruigehond006() {
     initialize(p);
     /* event listeners */
     window.addEventListener('load', function () {
-        progress(p);
+        requestProgress();
     });
     window.addEventListener('scroll', function () {
-        progress(p);
+        requestProgress();
     }, {passive: true});
     window.addEventListener('resize', function () {
         clearTimeout(tt);
@@ -53,9 +54,9 @@ function ruigehond006() {
                 document.getElementById('ruigehond006_inner').style.bottom = '0';
             }
         }
-        progress(p);
+        requestProgress();
         setTimeout(function () {
-            progress(p);
+            requestProgress();
             if (!document.getElementById('ruigehond006_inner').style.height) {
                 requestAnimationFrame(function () {
                     document.getElementById('ruigehond006_inner').style.height = ruigehond006_c.bar_height;
@@ -64,15 +65,23 @@ function ruigehond006() {
         }, 502); // TODO this is not cool, but you have to wait for reflow to position the bar
     }
 
+    function requestProgress() {
+        if (ticking) return; // already requested for the next frame, multiple scroll events per frame are pointless
+        ticking = true;
+        requestAnimationFrame(function () {
+            ticking = false;
+            progress(p);
+        });
+    }
+
     function progress(p) {
         const loc_height = p.scrollHeight - heightCorrection, // height in pixels = total amount that can be read
-            reading_done = Math.max(Math.min(100 * (windowHeight - boundingClientTop(p) - heightCorrection) / loc_height, 100), 0);
-        requestAnimationFrame(function () {
-            const el = document.getElementById('ruigehond006_bar');
-            el.style.width = reading_done + '%';
-            el.setAttribute('aria-valuenow', Math.trunc(reading_done).toString());
-            if (ruigehond006_c.bar_attach !== 'bottom') barInDom();
-        });
+            reading_done = Math.max(Math.min(100 * (windowHeight - boundingClientTop(p) - heightCorrection) / loc_height, 100), 0),
+            el = document.getElementById('ruigehond006_bar');
+        // position the bar first, it reads from the layout, then write the width
+        if (ruigehond006_c.bar_attach !== 'bottom') barInDom();
+        el.style.width = reading_done + '%';
+        el.setAttribute('aria-valuenow', Math.trunc(reading_done).toString());
     }
 
     function barInDom() {
@@ -80,24 +89,22 @@ function ruigehond006() {
             inner = document.getElementById('ruigehond006_inner');
         //if (ruigehond006_c.bar_attach === 'bottom') return; // this function should not be called in that case at all to avoid overhead
         if ((ruigehond006_a = getAttacher())) { // it can disappear so you need to check every time
-            requestAnimationFrame(function () {
-                if (!ruigehond006_a.querySelector('#ruigehond006_wrap')) {
-                    if (typeof ruigehond006_c.stick_relative !== 'undefined') {
-                        wrap.style.position = 'relative';
-                    } else {
-                        wrap.style.position = 'absolute';
-                        wrap.style.top = 'inherit';
-                    }
-                    ruigehond006_a.insertAdjacentElement('beforeend', wrap); // always attach as a child to ensure smooth operation
+            if (!ruigehond006_a.querySelector('#ruigehond006_wrap')) {
+                if (typeof ruigehond006_c.stick_relative !== 'undefined') {
+                    wrap.style.position = 'relative';
+                } else {
+                    wrap.style.position = 'absolute';
+                    wrap.style.top = 'inherit';
                 }
-                // make sure it’s always snug against the element
-                const barTop = ruigehond006_a.getBoundingClientRect().bottom;
-                const topCor = (barTop - wrap.getBoundingClientRect().top).toFixed(2);
-                if (topCor !== y_correction) {
-                    inner.style.transform = `translateY(${topCor}px)`;
-                    y_correction = topCor;
-                }
-            });
+                ruigehond006_a.insertAdjacentElement('beforeend', wrap); // always attach as a child to ensure smooth operation
+            }
+            // make sure it’s always snug against the element
+            const barTop = ruigehond006_a.getBoundingClientRect().bottom;
+            const topCor = (barTop - wrap.getBoundingClientRect().top).toFixed(2);
+            if (topCor !== y_correction) {
+                inner.style.transform = `translateY(${topCor}px)`;
+                y_correction = topCor;
+            }
         } else { // bar_attach must be top
             barToTop(wrap, inner);
         }
@@ -158,12 +165,10 @@ function ruigehond006() {
             y_correction = parseFloat(fromTop).toFixed(2) + 'px';
             if (y_correction === wrap.style.top) return;
         }
-        requestAnimationFrame(function () {
-            wrap.style.position = 'fixed';
-            wrap.style.top = y_correction; // 0 can be adjusted because of adminbar above
-            inner.style.transform = 'translateY(0)';
-            document.body.insertAdjacentElement('beforeend', wrap);
-        });
+        wrap.style.position = 'fixed';
+        wrap.style.top = y_correction; // 0 can be adjusted because of adminbar above
+        inner.style.transform = 'translateY(0)';
+        document.body.insertAdjacentElement('beforeend', wrap);
     }
 }
 
