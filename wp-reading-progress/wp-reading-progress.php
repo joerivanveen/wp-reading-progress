@@ -306,7 +306,7 @@ function ruigehond006_settings() {
 	ruigehond006_add_settings_field(
 		'no_css',
 		'checkbox',
-		'No css',
+		esc_html__( 'No css', 'wp-reading-progress' ),
 		$option,
 		esc_html__( 'necessary css for the reading bar is included elsewhere', 'wp-reading-progress' )
 	);
