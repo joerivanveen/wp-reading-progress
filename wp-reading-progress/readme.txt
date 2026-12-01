@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=hallo
 Requires at least: 4.9
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.7.0
+Stable tag: 2.0.0
 License: GPLv3
 
 Light weight fully customizable reading progress bar. Sticks to top, bottom or sticky menu, with fallback for small screens. Includes ert (beta).
@@ -58,6 +58,8 @@ Upon uninstall WP Reading Progress removes its own options and `post_meta` data 
 3. Activate the bar for an individual post (if that post type is not enabled)
 
 == Changelog ==
+
+2.0.0: more efficient javascript, lost compatibility with ios 8 and 9
 
 1.7.0: only load scripts when the bar is actually on the page
 
